@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff0f5">
+  <title>Варя ♡</title>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      color: #d92763;
+      background:
+        radial-gradient(circle at 50% 42%, #fff 0 8%, transparent 48%),
+        linear-gradient(145deg, #fff5f8, #ffe1eb);
+      font-family: system-ui, sans-serif;
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .stage {
+      width: min(78vw, 340px);
+      aspect-ratio: 300 / 270;
+      display: grid;
+      place-items: center;
+      perspective: 850px;
+    }
+
+    .heart {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      animation: spin 7s linear infinite;
+      filter: drop-shadow(0 14px 18px #d9276340);
+    }
+
+    .heart-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      backface-visibility: hidden;
+    }
+
+    .name {
+      margin: 0;
+      font-size: clamp(42px, 12vw, 68px);
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: .02em;
+      animation: glow 1.5s ease-in-out infinite;
+    }
+
+    .word {
+      position: fixed;
+      color: #ff7aa7;
+      opacity: .65;
+      user-select: none;
+      animation: float 4s ease-in-out infinite;
+    }
+
+    .word-1 { top: 14%; left: 12%; font-size: 22px; }
+    .word-2 { top: 23%; right: 12%; font-size: 17px; animation-delay: 1s; }
+    .word-3 { bottom: 17%; left: 17%; font-size: 19px; animation-delay: 2s; }
+    .word-4 { bottom: 21%; right: 15%; font-size: 24px; animation-delay: .5s; }
+
+    @keyframes spin {
+      from { transform: rotateY(0deg) rotateX(8deg); }
+      to   { transform: rotateY(360deg) rotateX(8deg); }
+    }
+
+    @keyframes glow {
+      0%, 100% { text-shadow: 0 0 0 #ff78a2; }
+      50%      { text-shadow: 0 0 18px #ff78a2aa; }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-12px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .heart, .name, .word { animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <span class="word word-1">Варя</span>
+  <span class="word word-2">Варя</span>
+  <span class="word word-3">Варя</span>
+  <span class="word word-4">Варя</span>
+
+  <main>
+    <div class="stage" role="img" aria-label="Объёмное вращающееся сердце из слова Варя">
+      <div class="heart" id="heart"></div>
+    </div>
+    <h1 class="name">Варя</h1>
+  </main>
+
+  <script>
+    const heart = document.getElementById("heart");
+
+    const shape = `
+      M150 260
+      C130 238 18 158 18 83
+      C18 25 91 4 132 50
+      C139 58 145 67 150 75
+      C155 67 161 58 168 50
+      C209 4 282 25 282 83
+      C282 158 170 238 150 260Z
+    `;
+
+    // Стопка слоёв создаёт толщину, вращение вокруг оси Y — эффект 3D.
+    const layers = 19;
+    const thickness = 24;
+
+    for (let i = 0; i < layers; i++) {
+      const z = -thickness / 2 + (thickness / (layers - 1)) * i;
+      const patternId = `wordPattern${i}`;
+
+      const layer = document.createElement("div");
+      layer.className = "heart-layer";
+      layer.style.transform = `translateZ(${z}px)`;
+
+      layer.innerHTML = `
+        <svg viewBox="0 0 300 270" aria-hidden="true">
+          <defs>
+            <pattern id="${patternId}" width="58" height="30"
+                     patternUnits="userSpaceOnUse"
+                     patternTransform="rotate(-12)">
+              <text x="2" y="21"
+                    font-family="system-ui, sans-serif"
+                    font-size="18"
+                    font-weight="800"
+                    fill="#e8326c">Варя</text>
+            </pattern>
+          </defs>
+          <path d="${shape}"
+                fill="url(#${patternId})"
+                stroke="#d92763"
+                stroke-width="3"/>
+        </svg>
+      `;
+
+      heart.appendChild(layer);
+    }
+
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+  </script>
+</body>
+</html>
